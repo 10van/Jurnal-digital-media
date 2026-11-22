@@ -4,38 +4,6 @@
         "titlu": "The Mentalist",
         "rating": 5,
         "text": "Genial!",
-        "cale_imagine": "",
-        "id": 1,
-        "data_ora": ""
-    },
-    {
-        "tip": "Film",
-        "titlu": "k",
-        "rating": 1,
-        "made_by": "sda",
-        "text": "asd",
-        "cale_imagine": "",
-        "id": 2,
-        "data_ora": ""
-    },
-    {
-        "tip": "Serial",
-        "titlu": "ok",
-        "rating": 1,
-        "made_by": "2",
-        "text": "",
-        "cale_imagine": "",
-        "id": 4,
-        "data_ora": "2026-11-22 17:00:12"
-    },
-    {
-        "tip": "Carte",
-        "titlu": "wwx",
-        "rating": 4,
-        "made_by": "wxwxw",
-        "text": "wxwxw",
-        "cale_imagine": "",
-        "id": 5,
-        "data_ora": "2026-11-22 17:04:16"
+        "cale_imagine": ""
     }
 ]
