@@ -4,7 +4,7 @@ import shutil
 from dataclasses import asdict, fields
 from datetime import datetime
 
-from models import Recenzie, valideaza_imagine
+from models import Recenzie, TIPURI, valideaza_imagine
 
 # Calea către fișierul JSON raportată la directorul rădăcină al proiectului
 CALE_FISIER = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "recenzii.json"))
@@ -101,10 +101,38 @@ def salveaza_recenzie(recenzie_noua):
     return recenzie_noua
 
 
-def incarca_recenzii():
-    """Întoarce toate recenziile ca listă de obiecte Recenzie, cele mai noi primele."""
+CAMPURI_SORTARE = ("data_ora", "tip", "titlu", "made_by", "rating")
+
+
+def _cheie_sortare(camp):
+    """Întoarce funcția după care se compară recenziile la sortare."""
+    if camp == "data_ora":
+        # id-ul crește odată cu timpul și merge și pentru recenziile vechi fără dată
+        return lambda r: r.id
+    if camp == "tip":
+        # ordinea din TIPURI (Film, Serial, Carte, Joc); tipurile necunoscute la final
+        return lambda r: TIPURI.index(r.tip) if r.tip in TIPURI else len(TIPURI)
+    if camp == "rating":
+        return lambda r: r.rating
+    return lambda r: getattr(r, camp).lower()  # titlu, made_by: fără diferență A/a
+
+
+def incarca_recenzii(tip=None, sorteaza_dupa="data_ora", descrescator=True):
+    """Întoarce recenziile ca listă de obiecte Recenzie.
+    tip           = "Film", "Joc"... ca să le primești doar pe acelea (None = toate)
+    sorteaza_dupa = unul din CAMPURI_SORTARE
+    descrescator  = True: cele mai noi / cel mai mare rating / Z→A primele
+    Implicit: toate, cele mai noi primele."""
+    if sorteaza_dupa not in CAMPURI_SORTARE:
+        raise ValueError(f"Nu se poate sorta după '{sorteaza_dupa}'.")
     recenzii = [_din_dict(d) for d in _citeste_tot()]
-    return sorted(recenzii, key=lambda r: r.id, reverse=True)
+    if tip:
+        recenzii = [r for r in recenzii if r.tip == tip]
+    # Întâi după id (cele mai noi primele), apoi după câmpul ales. Sortarea în Python
+    # e "stabilă": la egalitate (ex: două filme) rămâne ordinea de la primul pas.
+    recenzii.sort(key=lambda r: r.id, reverse=True)
+    recenzii.sort(key=_cheie_sortare(sorteaza_dupa), reverse=descrescator)
+    return recenzii
 
 
 def gaseste_recenzie(id_recenzie):

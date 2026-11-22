@@ -130,34 +130,46 @@ def creare_lista(parinte):
     """Tab-ul cu recenziile salvate. Întoarce (frame, functia_de_reincarcare)."""
     frame = tk.Frame(parinte, padx=10, pady=10)
 
+    # Rândul de filtrare: ce tip de recenzii se văd
+    filtru = tk.Frame(frame)
+    filtru.grid(row=0, column=0, columnspan=2, sticky="we", pady=(0, 6))
+    tk.Label(filtru, text="Arată:").pack(side="left")
+    combo_filtru = ttk.Combobox(filtru, values=["Toate"] + TIPURI, state="readonly", width=10)
+    combo_filtru.set("Toate")
+    combo_filtru.pack(side="left", padx=5)
+    eticheta_numar = tk.Label(filtru, text="", fg="gray")
+    eticheta_numar.pack(side="left", padx=5)
+    tk.Label(filtru, text="Click pe o coloană ca să sortezi", fg="gray").pack(side="right")
+
+    # Starea sortării: după ce coloană și în ce sens
+    sortare = {"camp": "data_ora", "descrescator": True}
+
     # Tabelul cu recenzii
     coloane = ("data_ora", "tip", "titlu", "made_by", "rating")
+    titluri_coloane = {"data_ora": "Data și ora", "tip": "Tip", "titlu": "Titlu",
+                       "made_by": "Realizat de", "rating": "Rating"}
     tabel = ttk.Treeview(frame, columns=coloane, show="headings", height=7)
-    for col, titlu_col, latime in [
-        ("data_ora", "Data și ora", 150),
-        ("tip", "Tip", 60),
-        ("titlu", "Titlu", 140),
-        ("made_by", "Realizat de", 120),
-        ("rating", "Rating", 60),
-    ]:
-        tabel.heading(col, text=titlu_col)
+    for col, latime in [("data_ora", 150), ("tip", 60), ("titlu", 140),
+                        ("made_by", 120), ("rating", 60)]:
+        # c=col "îngheață" valoarea pentru fiecare coloană (altfel toate ar primi ultima)
+        tabel.heading(col, command=lambda c=col: la_click_antet(c))
         tabel.column(col, width=latime, anchor="w")
 
     scroll = ttk.Scrollbar(frame, orient="vertical", command=tabel.yview)
     tabel.configure(yscrollcommand=scroll.set)
-    tabel.grid(row=0, column=0, sticky="nsew")
-    scroll.grid(row=0, column=1, sticky="ns")
+    tabel.grid(row=1, column=0, sticky="nsew")
+    scroll.grid(row=1, column=1, sticky="ns")
 
     # Detalii pentru recenzia selectată: imaginea în stânga, review-ul în dreapta
     detalii = tk.Frame(frame)
-    detalii.grid(row=1, column=0, columnspan=2, sticky="we", pady=8)
+    detalii.grid(row=2, column=0, columnspan=2, sticky="we", pady=8)
     eticheta_imagine = tk.Label(detalii, text="", width=22, height=7, relief="groove")
     eticheta_imagine.pack(side="left")
     eticheta_review = tk.Label(detalii, text="Selectează o recenzie ca să vezi detaliile.",
                                anchor="nw", justify="left", wraplength=380)
     eticheta_review.pack(side="left", fill="both", expand=True, padx=10)
 
-    frame.rowconfigure(0, weight=1)
+    frame.rowconfigure(1, weight=1)
     frame.columnconfigure(0, weight=1)
 
     recenzii_dupa_id = {}
@@ -180,10 +192,35 @@ def creare_lista(parinte):
         selectie = tabel.selection()
         return recenzii_dupa_id[int(selectie[0])] if selectie else None
 
+    def actualizeaza_antete():
+        """Pune săgeata ▲/▼ pe coloana după care se sortează."""
+        for col in coloane:
+            text = titluri_coloane[col]
+            if col == sortare["camp"]:
+                text += " ▼" if sortare["descrescator"] else " ▲"
+            tabel.heading(col, text=text)
+
+    def la_click_antet(col):
+        # Click pe aceeași coloană = inversează sensul; pe alta = sortează după ea
+        if sortare["camp"] == col:
+            sortare["descrescator"] = not sortare["descrescator"]
+        else:
+            sortare["camp"] = col
+            # data și ratingul pornesc de la cel mai mare; textul de la A
+            sortare["descrescator"] = col in ("data_ora", "rating")
+        r = recenzie_selectata()
+        reincarca(id_de_selectat=r.id if r else None)
+
     def reincarca(id_de_selectat=None):
         tabel.delete(*tabel.get_children())
         recenzii_dupa_id.clear()
-        for r in incarca_recenzii():
+        tip = combo_filtru.get()
+        recenzii = incarca_recenzii(tip=None if tip == "Toate" else tip,
+                                    sorteaza_dupa=sortare["camp"],
+                                    descrescator=sortare["descrescator"])
+        eticheta_numar.config(text=f"{len(recenzii)} recenzii")
+        actualizeaza_antete()
+        for r in recenzii:
             recenzii_dupa_id[r.id] = r
             # iid = id-ul recenziei, ca să știm ce ștergem
             tabel.insert("", tk.END, iid=str(r.id),
@@ -192,6 +229,7 @@ def creare_lista(parinte):
         eticheta_review.config(text="Selectează o recenzie ca să vezi detaliile.")
         if id_de_selectat in recenzii_dupa_id:
             tabel.selection_set(str(id_de_selectat))
+            tabel.see(str(id_de_selectat))
 
     def la_selectare(_event):
         r = recenzie_selectata()
@@ -230,9 +268,10 @@ def creare_lista(parinte):
             reincarca(id_de_selectat=r.id)
 
     tabel.bind("<<TreeviewSelect>>", la_selectare)
+    combo_filtru.bind("<<ComboboxSelected>>", lambda _e: reincarca())
 
     butoane = tk.Frame(frame)
-    butoane.grid(row=2, column=0, columnspan=2)
+    butoane.grid(row=3, column=0, columnspan=2)
     tk.Button(butoane, text="Reîmprospătează", command=reincarca).pack(side="left", padx=5)
     tk.Button(butoane, text="Pune / schimbă imaginea", command=la_schimbare_imagine).pack(side="left", padx=5)
     tk.Button(butoane, text="Scoate imaginea", command=la_scoatere_imagine).pack(side="left", padx=5)

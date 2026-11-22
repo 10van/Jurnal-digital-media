@@ -112,3 +112,41 @@ def test_validare_imagine(poza, tmp_path):
     txt = tmp_path / "doc.txt"
     txt.write_text("x")
     assert valideaza("Film", "A", 3, made_by="x", cale_imagine=str(txt)) != []
+
+
+# ---------- Filtrare și sortare ----------
+
+@pytest.fixture
+def cateva_recenzii(fisier_temp):
+    for tip, titlu, rating in [("Joc", "zelda", 5), ("Film", "Alien", 4),
+                               ("Carte", "Dune", 2), ("Film", "Batman", 3)]:
+        storage.salveaza_recenzie(Recenzie(tip, titlu, rating, made_by="x"))
+
+
+def test_filtrare_dupa_tip(cateva_recenzii):
+    filme = storage.incarca_recenzii(tip="Film")
+    assert [r.titlu for r in filme] == ["Batman", "Alien"]  # cele mai noi primele
+    assert storage.incarca_recenzii(tip="Serial") == []
+
+
+def test_sortare_dupa_tip(cateva_recenzii):
+    recenzii = storage.incarca_recenzii(sorteaza_dupa="tip", descrescator=False)
+    # ordinea din TIPURI: Film, Serial, Carte, Joc; la egalitate, cele mai noi primele
+    assert [r.titlu for r in recenzii] == ["Batman", "Alien", "Dune", "zelda"]
+
+
+def test_sortare_dupa_titlu_si_rating(cateva_recenzii):
+    titluri = [r.titlu for r in storage.incarca_recenzii(sorteaza_dupa="titlu", descrescator=False)]
+    assert titluri == ["Alien", "Batman", "Dune", "zelda"]  # 'zelda' mic nu ajunge primul
+    ratinguri = [r.rating for r in storage.incarca_recenzii(sorteaza_dupa="rating")]
+    assert ratinguri == [5, 4, 3, 2]
+
+
+def test_filtrare_si_sortare_impreuna(cateva_recenzii):
+    filme = storage.incarca_recenzii(tip="Film", sorteaza_dupa="rating")
+    assert [r.titlu for r in filme] == ["Alien", "Batman"]
+
+
+def test_camp_sortare_invalid(cateva_recenzii):
+    with pytest.raises(ValueError):
+        storage.incarca_recenzii(sorteaza_dupa="culoare")
