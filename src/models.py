@@ -3,6 +3,7 @@ from dataclasses import dataclass
 TIPURI = ["Film", "Serial", "Carte", "Joc"]
 MAX_CUVINTE = 100
 
+
 @dataclass
 class Recenzie:
     tip: str
@@ -11,8 +12,12 @@ class Recenzie:
     made_by: str = ""
     text: str = ""
     cale_imagine: str = ""
+    # Câmpuri completate AUTOMAT de storage.py la salvare (nu le setează GUI-ul)
+    id: int = 0
+    data_ora: str = ""
 
-def valideaza(tip, titlu, rating,  made_by, text=""):
+
+def valideaza(tip, titlu, rating, made_by="", text=""):
     """Întoarce o listă de erori. Lista goală înseamnă că datele sunt valide"""
     erori = []
     if tip not in TIPURI:
@@ -27,4 +32,3 @@ def valideaza(tip, titlu, rating,  made_by, text=""):
     if n > MAX_CUVINTE:
         erori.append(f"Review-ul are {n} cuvinte (maxim {MAX_CUVINTE}).")
     return erori
-#s
