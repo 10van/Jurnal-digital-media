@@ -65,3 +65,50 @@ def test_migrare_recenzii_vechi_fara_id(fisier_temp):
     assert recenzii[0].id == 1
     assert recenzii[0].data_ora == ""
     assert json.loads(fisier_temp.read_text(encoding="utf-8"))[0]["id"] == 1
+
+
+# ---------- Imagini ----------
+
+@pytest.fixture
+def poza(tmp_path):
+    """O 'imagine' falsă de test (pentru backend contează doar fișierul)."""
+    cale = tmp_path / "poza_mea.png"
+    cale.write_bytes(b"\x89PNG fake")
+    return cale
+
+
+def test_imagine_copiata_la_salvare(fisier_temp, poza):
+    r = storage.salveaza_recenzie(Recenzie("Film", "A", 3, made_by="x", cale_imagine=str(poza)))
+    assert r.cale_imagine == "imagini/1.png"
+    assert storage.cale_absoluta_imagine(r) is not None
+    poza.unlink()  # originalul dispare, copia rămâne
+    assert storage.cale_absoluta_imagine(storage.gaseste_recenzie(1)) is not None
+
+
+def test_stergere_sterge_si_imaginea(fisier_temp, poza):
+    r = storage.salveaza_recenzie(Recenzie("Film", "A", 3, made_by="x", cale_imagine=str(poza)))
+    cale = storage.cale_absoluta_imagine(r)
+    storage.sterge_recenzie(r.id)
+    assert not os.path.exists(cale)
+
+
+def test_seteaza_imagine_pe_recenzie_existenta(fisier_temp, poza, tmp_path):
+    r = storage.salveaza_recenzie(Recenzie("Film", "A", 3, made_by="x"))
+    assert storage.seteaza_imagine(r.id, str(poza)) is True
+    assert storage.gaseste_recenzie(r.id).cale_imagine == "imagini/1.png"
+    jpg = tmp_path / "alta.jpg"
+    jpg.write_bytes(b"jpg")
+    storage.seteaza_imagine(r.id, str(jpg))  # schimbare .png -> .jpg
+    assert storage.gaseste_recenzie(r.id).cale_imagine == "imagini/1.jpg"
+    assert not (tmp_path / "imagini" / "1.png").exists()
+    storage.seteaza_imagine(r.id, "")  # scoatere imagine
+    assert storage.gaseste_recenzie(r.id).cale_imagine == ""
+    assert storage.seteaza_imagine(999, str(poza)) is False
+
+
+def test_validare_imagine(poza, tmp_path):
+    assert valideaza("Film", "A", 3, made_by="x", cale_imagine=str(poza)) == []
+    assert valideaza("Film", "A", 3, made_by="x", cale_imagine="nu_exista.png") != []
+    txt = tmp_path / "doc.txt"
+    txt.write_text("x")
+    assert valideaza("Film", "A", 3, made_by="x", cale_imagine=str(txt)) != []

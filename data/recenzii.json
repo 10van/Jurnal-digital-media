@@ -4,6 +4,18 @@
         "titlu": "The Mentalist",
         "rating": 5,
         "text": "Genial!",
-        "cale_imagine": ""
+        "cale_imagine": "",
+        "id": 1,
+        "data_ora": ""
+    },
+    {
+        "tip": "Carte",
+        "titlu": "of",
+        "rating": 1,
+        "made_by": "sfa",
+        "text": "afs",
+        "cale_imagine": "imagini/2.png",
+        "id": 2,
+        "data_ora": "2026-11-22 17:15:21"
     }
 ]
