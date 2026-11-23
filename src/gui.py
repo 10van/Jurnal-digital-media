@@ -158,7 +158,7 @@ def creare_lista(parinte):
     tabel.grid(row=1, column=0, sticky="nsew")
     scroll.grid(row=1, column=1, sticky="ns")
 
-    # Detalii pentru recenzia selectată: imaginea în stânga, review-ul în dreapta
+    # Detalii pentru recenzia selectată: imaginea în stanga, review-ul în dreapta
     detalii = tk.Frame(frame)
     detalii.grid(row=2, column=0, columnspan=2, sticky="we", pady=8)
     eticheta_imagine = tk.Label(detalii, text="", width=22, height=7, relief="groove")
