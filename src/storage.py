@@ -57,8 +57,6 @@ def _dir_date():
 
 
 def _copiaza_imagine(cale_sursa, id_recenzie):
-    """Copiază imaginea în data/imagini/<id>.<ext> și întoarce calea RELATIVĂ
-    față de folderul data (ex: 'imagini/3.png'), ca proiectul să meargă și mutat."""
     eroare = valideaza_imagine(cale_sursa)
     if eroare:
         raise ValueError(eroare)
@@ -88,9 +86,6 @@ def _din_dict(d):
 # ---------- Funcțiile publice (pe astea le folosește GUI-ul) ----------
 
 def salveaza_recenzie(recenzie_noua):
-    """Adaugă o recenzie nouă. Pune automat id-ul și data/ora salvării.
-    Dacă recenzie_noua.cale_imagine e o cale de pe calculator, copiază imaginea
-    în data/imagini/ și salvează în JSON calea copiei."""
     data = _citeste_tot()
     recenzie_noua.id = max((d["id"] for d in data), default=0) + 1
     recenzie_noua.data_ora = _acum()
@@ -118,11 +113,6 @@ def _cheie_sortare(camp):
 
 
 def incarca_recenzii(tip=None, sorteaza_dupa="data_ora", descrescator=True):
-    """Întoarce recenziile ca listă de obiecte Recenzie.
-    tip           = "Film", "Joc"... ca să le primești doar pe acelea (None = toate)
-    sorteaza_dupa = unul din CAMPURI_SORTARE
-    descrescator  = True: cele mai noi / cel mai mare rating / Z→A primele
-    Implicit: toate, cele mai noi primele."""
     if sorteaza_dupa not in CAMPURI_SORTARE:
         raise ValueError(f"Nu se poate sorta după '{sorteaza_dupa}'.")
     recenzii = [_din_dict(d) for d in _citeste_tot()]
@@ -157,8 +147,7 @@ def sterge_recenzie(id_recenzie):
 
 
 def seteaza_imagine(id_recenzie, cale_sursa):
-    """Pune sau schimbă imaginea unei recenzii existente.
-    cale_sursa = "" scoate imaginea. Întoarce True dacă recenzia există."""
+    """Pune sau schimbă imaginea unei recenzii existente. Întoarce True dacă recenzia există."""
     data = _citeste_tot()
     for d in data:
         if d["id"] == id_recenzie:

@@ -20,7 +20,6 @@ class Recenzie:
 
 
 def valideaza_imagine(cale):
-    """Întoarce un mesaj de eroare sau None dacă imaginea e ok (sau lipsește)."""
     if not cale:
         return None
     if not os.path.isfile(cale):
@@ -31,7 +30,6 @@ def valideaza_imagine(cale):
 
 
 def valideaza(tip, titlu, rating, made_by="", text="", cale_imagine=""):
-    """Întoarce o listă de erori. Lista goală înseamnă că datele sunt valide"""
     erori = []
     if tip not in TIPURI:
         erori.append("Selectați tipul media.")

@@ -18,7 +18,6 @@ MARIME_MINIATURA = (160, 120)
 
 
 def incarca_miniatura(cale):
-    """Întoarce o imagine mică pentru afișare, sau None dacă nu se poate deschide."""
     try:
         if ARE_PILLOW:
             img = Image.open(cale)
@@ -37,7 +36,6 @@ def alege_imagine():
 
 
 def creare_formular(parinte, la_salvat=None):
-    """la_salvat = funcție apelată după o salvare reușită (ex: reîncarcă lista)."""
     frame = tk.Frame(parinte, padx=20, pady=20)
 
     # Rând 0 - Tip
