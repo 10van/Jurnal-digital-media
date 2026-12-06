@@ -423,9 +423,9 @@ class PanouLogin(tk.Canvas):
 
         mijloc = inaltime / 2
         self.create_text(margine, mijloc - Tema.px(30), anchor="sw", fill="#ffffff",
-                         font=Tema.font(36, True), text="Tot ce ai văzut,\ncitit și jucat.")
+                         font=Tema.font(36, True), text="review it!")
         self.create_text(margine, mijloc - Tema.px(26), anchor="nw", fill=Tema.VERDE,
-                         font=Tema.font(36, True), text="Într-un singur loc.")
+                         font=Tema.font(36, True), text="movies, games & more")
         self.create_text(margine, mijloc + Tema.px(50), anchor="nw", fill="#b8c7d4",
                          font=Tema.font(13), width=latime - 2 * margine,
                          text="Ține evidența filmelor, serialelor, cărților și jocurilor tale. "
@@ -436,4 +436,4 @@ class PanouLogin(tk.Canvas):
             x += self.pastila(x, mijloc + Tema.px(130), tip) + Tema.px(10)
 
         self.create_text(margine, inaltime - margine, anchor="sw", fill=Tema.TEXT_SECUNDAR,
-                         font=Tema.font(9), text="Proiect PCLP · 2026")
+                         font=Tema.font(9), text="Proiect PYTHON · 2026")
