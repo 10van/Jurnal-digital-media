@@ -1,13 +1,21 @@
 import tkinter as tk
 from api import Api
-from gui import FereastraLogin, FormularRecenzie
+from tema import Tema
+from gui import FereastraLogin, EcranPrincipal
 
 
 class Aplicatie(tk.Tk):
     def __init__(self):
+        Tema.activeaza_claritate()
         super().__init__()
         self.title("Jurnal Digital Media")
-        self.geometry("1920x1080")
+        self.geometry("1440x900")
+        self.minsize(1200, 760)
+        try:
+            self.state("zoomed")
+        except tk.TclError:
+            pass
+        Tema.aplica(self)
         self.api = Api()
         self.ecran = None
         self.arata_login()
@@ -22,7 +30,7 @@ class Aplicatie(tk.Tk):
         self.schimba_ecran(FereastraLogin(self, self.api, self.arata_formular))
 
     def arata_formular(self, username):
-        self.schimba_ecran(FormularRecenzie(self, self.api, username, self.arata_login))
+        self.schimba_ecran(EcranPrincipal(self, self.api, username, self.arata_login))
 
 
 if __name__ == "__main__":

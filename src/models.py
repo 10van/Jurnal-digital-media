@@ -12,6 +12,7 @@ class Recenzie:
     made_by: str = ""
     text: str = ""
     cale_imagine: str = ""
+    data_salvare: str = ""
 
 
 class Validator:
