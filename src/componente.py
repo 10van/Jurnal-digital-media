@@ -235,7 +235,7 @@ class SelectorTip(tk.Frame):
 
 
 class SelectorStele(tk.Frame):
-    TEXTE = ["", "Slab", "Acceptabil", "Bun", "Foarte bun", "Excelent"]
+    TEXTE = ["", "Meh", "Mid", "Bunicel", "Tare", "Masterpiece"]
 
     def __init__(self, parinte):
         super().__init__(parinte, bg=parinte["bg"])
