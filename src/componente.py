@@ -170,16 +170,18 @@ class Camp(tk.Frame):
 
 
 class ZonaText(tk.Frame):
-    def __init__(self, parinte, eticheta, max_cuvinte):
+    def __init__(self, parinte, eticheta, max_cuvinte, max_caractere):
         super().__init__(parinte, bg=parinte["bg"])
         self.max_cuvinte = max_cuvinte
+        self.max_caractere = max_caractere
 
-        sus = tk.Frame(self, bg=self["bg"])
-        sus.pack(fill="x", pady=(0, Tema.px(6)))
-        Eticheta(sus, eticheta).pack(side="left")
-        self.contor = tk.Label(sus, text=f"0 / {max_cuvinte}", bg=self["bg"], fg=Tema.TEXT_SECUNDAR,
-                               font=Tema.font(9))
-        self.contor.pack(side="right")
+        Eticheta(self, eticheta).pack(anchor="w", pady=(0, Tema.px(6)))
+        jos = tk.Frame(self, bg=self["bg"])
+        jos.pack(side="bottom", fill="x", pady=(Tema.px(4), 0))
+        self.contor_cuvinte = tk.Label(jos, text="", bg=self["bg"], fg=Tema.TEXT_SECUNDAR, font=Tema.font(9))
+        self.contor_cuvinte.pack(side="left")
+        self.contor_caractere = tk.Label(jos, text="", bg=self["bg"], fg=Tema.TEXT_SECUNDAR, font=Tema.font(9))
+        self.contor_caractere.pack(side="right")
 
         self.chenar = tk.Frame(self, bg=Tema.FUNDAL, highlightthickness=1,
                                highlightbackground=Tema.CHENAR)
@@ -191,11 +193,16 @@ class ZonaText(tk.Frame):
         self.text.bind("<KeyRelease>", self.actualizeaza)
         self.text.bind("<FocusIn>", lambda e: self.chenar.config(highlightbackground=Tema.ALBASTRU))
         self.text.bind("<FocusOut>", lambda e: self.chenar.config(highlightbackground=Tema.CHENAR))
+        self.actualizeaza()
 
     def actualizeaza(self, event=None):
-        n = len(self.get().split())
-        culoare = Tema.PERICOL if n > self.max_cuvinte else Tema.TEXT_SECUNDAR
-        self.contor.config(text=f"{n} / {self.max_cuvinte}", fg=culoare)
+        text = self.get()
+        cuvinte = len(text.split())
+        caractere = len(text)
+        self.contor_cuvinte.config(text=f"{cuvinte} / {self.max_cuvinte} cuvinte",
+                                   fg=Tema.PERICOL if cuvinte > self.max_cuvinte else Tema.TEXT_SECUNDAR)
+        self.contor_caractere.config(text=f"{caractere} / {self.max_caractere} caractere",
+                                     fg=Tema.PERICOL if caractere > self.max_caractere else Tema.TEXT_SECUNDAR)
 
     def get(self):
         return self.text.get("1.0", tk.END).strip()
@@ -425,7 +432,7 @@ class PanouLogin(tk.Canvas):
         self.create_text(margine, mijloc - Tema.px(30), anchor="sw", fill="#ffffff",
                          font=Tema.font(36, True), text="review it!")
         self.create_text(margine, mijloc - Tema.px(26), anchor="nw", fill=Tema.VERDE,
-                         font=Tema.font(36, True), text="movies, games & more")
+                         font=Tema.font(36, True), text="movies, games & more.")
         self.create_text(margine, mijloc + Tema.px(50), anchor="nw", fill="#b8c7d4",
                          font=Tema.font(13), width=latime - 2 * margine,
                          text="Ține evidența filmelor, serialelor, cărților și jocurilor tale. "
@@ -435,5 +442,4 @@ class PanouLogin(tk.Canvas):
         for tip in Tema.CULORI_TIP:
             x += self.pastila(x, mijloc + Tema.px(130), tip) + Tema.px(10)
 
-        self.create_text(margine, inaltime - margine, anchor="sw", fill=Tema.TEXT_SECUNDAR,
-                         font=Tema.font(9), text="Proiect PYTHON · 2026")
+

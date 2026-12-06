@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 TIPURI = ["Film", "Serial", "Carte", "Joc"]
 MAX_CUVINTE = 100
+MAX_CARACTERE = 1000
 
 
 @dataclass
@@ -30,6 +31,8 @@ class Validator:
         n = len(text.split())
         if n > MAX_CUVINTE:
             erori.append(f"Review-ul are {n} cuvinte (maxim {MAX_CUVINTE}).")
+        if len(text) > MAX_CARACTERE:
+            erori.append(f"Review-ul are {len(text)} caractere (maxim {MAX_CARACTERE}).")
         return erori
 
     @staticmethod

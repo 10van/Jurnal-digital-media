@@ -1,6 +1,6 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from models import TIPURI, MAX_CUVINTE, Recenzie, Validator
+from models import TIPURI, MAX_CUVINTE, MAX_CARACTERE, Recenzie, Validator
 from tema import Tema
 from componente import (Imagini, Buton, Eticheta, Camp, ZonaText, SelectorTip, SelectorStele,
                         SelectorImagine, CardStatistica, Logo, Avatar, Notificare, PanouLogin)
@@ -166,7 +166,7 @@ class EcranPrincipal(tk.Frame):
         self.selector_imagine = SelectorImagine(card)
         self.selector_imagine.pack(anchor="w", pady=(0, Tema.px(10)))
 
-        self.zona_review = ZonaText(card, "Review (opțional)", MAX_CUVINTE)
+        self.zona_review = ZonaText(card, "Review (opțional)", MAX_CUVINTE, MAX_CARACTERE)
         self.zona_review.pack(fill="both", expand=True)
 
     def construieste_lista(self, parinte):
